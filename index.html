@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>回声图 ECHOGRAM</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#08090e; --bg2:#0e1017; --ink:#ece7dd; --dim:#8f8a7d; --dimmer:#5c5749;
+  --amber:#d8a047; --cyan:#78b5c8; --green:#7fc9a0; --red:#cf8686;
+  --line:rgba(236,231,221,.10); --line2:rgba(236,231,221,.18);
+  --serif:'Songti SC','Noto Serif SC','Source Han Serif SC',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;
+  line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 600px at 22% -8%,rgba(216,160,71,.10),transparent 62%),
+             radial-gradient(760px 520px at 82% 108%,rgba(120,181,200,.09),transparent 60%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:0 22px 90px}
+
+.langbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;
+  align-items:center;padding:14px 22px;backdrop-filter:blur(14px);
+  background:linear-gradient(to bottom,rgba(8,9,14,.94),rgba(8,9,14,0))}
+.brandmk{font-family:var(--serif);font-size:14px;letter-spacing:.22em;color:var(--dimmer)}
+.langtog{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.langtog button{background:none;border:0;color:var(--dim);font-size:11px;letter-spacing:.14em;
+  padding:5px 13px;cursor:pointer;transition:.25s;font-family:var(--sans)}
+.langtog button.on{background:var(--ink);color:var(--bg)}
+
+.screen{display:none;min-height:100vh;padding-top:78px;animation:fade .7s ease both}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.stagger>*{animation:rise .65s ease both}
+.stagger>*:nth-child(1){animation-delay:.04s}.stagger>*:nth-child(2){animation-delay:.12s}
+.stagger>*:nth-child(3){animation-delay:.2s}.stagger>*:nth-child(4){animation-delay:.28s}
+.stagger>*:nth-child(5){animation-delay:.36s}.stagger>*:nth-child(6){animation-delay:.44s}
+.stagger>*:nth-child(7){animation-delay:.52s}.stagger>*:nth-child(8){animation-delay:.6s}
+.stagger>*:nth-child(9){animation-delay:.68s}.stagger>*:nth-child(10){animation-delay:.76s}
+
+.eyebrow{font-size:10.5px;letter-spacing:.32em;color:var(--dimmer);text-transform:uppercase;margin-bottom:18px}
+h1.title{font-family:var(--serif);font-size:clamp(44px,12.5vw,72px);line-height:1;letter-spacing:.04em;font-weight:400}
+h1.title .sub{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.42em;
+  color:var(--dimmer);margin-top:18px;font-weight:400}
+h2.sect{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:.03em;margin-bottom:8px}
+.lede{font-size:16.5px;color:var(--dim);line-height:1.95;margin-top:24px}
+.lede strong{color:var(--ink);font-weight:500}
+.tiny{font-size:12.5px;color:var(--dimmer);line-height:1.85}
+.hr{height:1px;background:var(--line);margin:40px 0}
+.amber{color:var(--amber)}.cyan{color:var(--cyan)}
+
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);
+  border:0;border-radius:999px;padding:15px 30px;font-size:14.5px;font-family:var(--sans);
+  letter-spacing:.04em;cursor:pointer;transition:.28s;font-weight:500}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(236,231,221,.14)}
+.btn:disabled{opacity:.26;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:none;color:var(--dim);border:1px solid var(--line2)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--ink);box-shadow:none}
+.btnrow{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-top:30px}
+
+.field{margin-bottom:24px}
+.field label{display:block;font-size:11px;letter-spacing:.2em;color:var(--dimmer);
+  text-transform:uppercase;margin-bottom:10px}
+.field input,.field textarea{width:100%;background:rgba(236,231,221,.035);border:1px solid var(--line2);
+  border-radius:12px;color:var(--ink);font-family:var(--sans);font-size:16px;padding:14px 16px;
+  transition:.25s;line-height:1.85;resize:none}
+.field input:focus,.field textarea:focus{outline:0;border-color:var(--amber);background:rgba(216,160,71,.05)}
+.field textarea{min-height:180px;line-height:2}
+.dateRow{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.counter{display:flex;justify-content:space-between;font-size:12px;color:var(--dimmer);margin-top:9px}
+.counter .ok{color:var(--green)}
+
+/* 来源选择：粘贴 vs 现写 */
+.srcTabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}
+.srcTab{border:1px solid var(--line2);border-radius:12px;padding:13px 14px;cursor:pointer;transition:.25s;
+  background:rgba(236,231,221,.02)}
+.srcTab:hover{border-color:var(--dim)}
+.srcTab.on{border-color:var(--amber);background:rgba(216,160,71,.08)}
+.srcTab .st{font-size:14.5px;margin-bottom:4px}
+.srcTab .sd{font-size:11.5px;color:var(--dimmer);line-height:1.6}
+.prompts{display:grid;gap:8px;margin-bottom:20px}
+.pcard{border:1px solid var(--line2);border-radius:11px;padding:12px 15px;cursor:pointer;transition:.25s;
+  background:rgba(236,231,221,.02);font-size:14.5px}
+.pcard:hover{border-color:var(--dim)}
+.pcard.on{border-color:var(--amber);background:rgba(216,160,71,.08)}
+
+.moonwrap{display:flex;justify-content:center;margin:34px 0 26px}
+.moon{width:140px;height:140px;border-radius:50%;display:block;box-shadow:0 0 72px rgba(216,160,71,.18)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:26px}
+.fact{background:var(--bg2);padding:16px 18px}
+.fact .fl{font-size:10px;letter-spacing:.2em;color:var(--dimmer);text-transform:uppercase;margin-bottom:6px}
+.fact .fv{font-family:var(--serif);font-size:21px;line-height:1.35}
+.fact.wide{grid-column:1/-1}
+
+/* 结果页 */
+.codebig{font-family:var(--serif);font-size:clamp(54px,16vw,90px);letter-spacing:.09em;line-height:1;margin:4px 0 12px}
+.namebig{font-family:var(--serif);font-size:clamp(23px,6vw,32px);line-height:1.45;color:var(--amber)}
+.nameen{font-size:12.5px;letter-spacing:.2em;color:var(--dimmer);margin-top:10px;text-transform:uppercase}
+.codenote{font-size:12px;color:var(--dimmer);margin-top:14px;padding-left:12px;border-left:2px solid var(--line2)}
+
+/* 冲击句 */
+.punch{border-left:2px solid var(--amber);padding:2px 0 2px 18px;margin:18px 0}
+.punch p{font-family:var(--serif);font-size:19px;line-height:1.95;margin-bottom:14px}
+.punch p:last-child{margin-bottom:0}
+.punch b{color:var(--amber);font-weight:400}
+
+.axis{border-top:1px solid var(--line);padding:22px 0}
+.axis:last-of-type{border-bottom:1px solid var(--line)}
+.axhead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.axhead .an{font-size:10.5px;letter-spacing:.22em;color:var(--dimmer);text-transform:uppercase}
+.axhead .av{font-family:var(--serif);font-size:20px}
+.tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid;margin-left:auto;white-space:nowrap}
+.t-real{color:var(--green);border-color:rgba(127,201,160,.4);background:rgba(127,201,160,.07)}
+.t-soft{color:var(--cyan);border-color:rgba(120,181,200,.4);background:rgba(120,181,200,.07)}
+.t-fun{color:var(--red);border-color:rgba(207,134,134,.42);background:rgba(207,134,134,.07)}
+.stat{font-size:15px;color:var(--dim);line-height:1.9}
+.stat em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* 分布条 */
+.dist{margin:14px 0 10px}
+.distbar{height:26px;border-radius:6px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,rgba(120,181,200,.16),rgba(216,160,71,.16))}
+.distbar i{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);
+  box-shadow:0 0 12px var(--amber);transition:1.1s cubic-bezier(.4,0,.2,1)}
+.distlbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dimmer);margin-top:7px}
+
+details{border:1px solid var(--line2);border-radius:12px;margin-top:12px;background:rgba(236,231,221,.02)}
+details summary{padding:13px 16px;cursor:pointer;font-size:13.5px;color:var(--dim);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'＋ ';color:var(--dimmer)}
+details[open] summary::before{content:'－ '}
+details .dbody{padding:0 16px 16px;font-size:13px;color:var(--dim);line-height:1.9}
+details .dbody p{margin-bottom:10px}
+details .cite{color:var(--dimmer);font-size:12px}
+
+/* 预测模块 */
+.pred{border:1px solid var(--amber);border-radius:14px;padding:22px;margin-top:30px;
+  background:linear-gradient(180deg,rgba(216,160,71,.10),rgba(216,160,71,.02))}
+.pred h3{font-family:var(--serif);font-size:20px;margin-bottom:10px;font-weight:400}
+.predval{font-family:var(--serif);font-size:34px;color:var(--amber);margin:14px 0 4px;
+  font-variant-numeric:tabular-nums}
+.predmeta{font-size:12px;color:var(--dimmer);line-height:1.8}
+.ledger{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(216,160,71,.22)}
+.ledger div{font-size:12.5px;color:var(--dim)}
+.ledger b{color:var(--ink);font-weight:500}
+
+.verdict{border-radius:14px;padding:22px;margin:26px 0;border:1px solid}
+.verdict.hit{border-color:rgba(127,201,160,.45);background:rgba(127,201,160,.07)}
+.verdict.miss{border-color:rgba(207,134,134,.45);background:rgba(207,134,134,.07)}
+.verdict .vh{font-family:var(--serif);font-size:26px;margin-bottom:10px}
+.verdict.hit .vh{color:var(--green)}.verdict.miss .vh{color:var(--red)}
+.verdict p{font-size:14.5px;color:var(--dim);line-height:1.9}
+
+.drift{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.dchip{border:1px solid var(--line2);border-radius:10px;padding:9px 13px;font-size:13px;text-align:center}
+.dchip.same{border-color:rgba(127,201,160,.4);color:var(--green)}
+.dchip.diff{border-color:rgba(207,134,134,.45);color:var(--red)}
+.dchip small{display:block;font-size:10px;color:var(--dimmer);letter-spacing:.14em;margin-bottom:3px}
+
+.cardpreview{width:100%;border-radius:16px;border:1px solid var(--line2);display:block;margin-top:12px}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:11.5px;
+  color:var(--dimmer);line-height:1.95}
+@media(max-width:520px){.dateRow{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}
+  .srcTabs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="langbar">
+  <div class="brandmk">ECHOGRAM</div>
+  <div class="langtog"><button id="lz" class="on">中文</button><button id="le">EN</button></div>
+</div>
+
+<div class="wrap">
+
+<!-- 1 INTRO -->
+<section class="screen on" id="s-intro">
+  <div class="stagger">
+    <div class="eyebrow" data-t="i_eyebrow"></div>
+    <h1 class="title"><span data-t="i_title"></span><span class="sub">ECHOGRAM</span></h1>
+    <p class="lede" data-t="i_lede"></p>
+    <div class="punch"><p data-t="i_punch"></p></div>
+    <p class="tiny" data-t="i_note"></p>
+    <div class="btnrow"><button class="btn" id="go1"><span data-t="i_cta"></span> →</button></div>
+  </div>
+</section>
+
+<!-- 2 BIRTH -->
+<section class="screen" id="s-birth">
+  <div class="stagger">
+    <div class="eyebrow" data-t="b_eyebrow"></div>
+    <h2 class="sect" data-t="b_title"></h2>
+    <p class="tiny" data-t="b_sub" style="margin-bottom:30px"></p>
+    <div class="field">
+      <label data-t="b_date"></label>
+      <div class="dateRow">
+        <input type="number" id="by" placeholder="1995" min="1900" max="2026">
+        <input type="number" id="bm" placeholder="7" min="1" max="12">
+        <input type="number" id="bd" placeholder="14" min="1" max="31">
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn" id="go2" disabled><span data-t="b_cta"></span> →</button></div>
+  </div>
+</section>
+
+<!-- 3 TONE -->
+<section class="screen" id="s-tone">
+  <div class="stagger">
+    <div class="eyebrow" data-t="t_eyebrow"></div>
+    <h2 class="sect" id="toneName"></h2>
+    <div class="moonwrap">
+      <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><radialGradient id="mg" cx="34%" cy="28%" r="78%">
+          <stop offset="0" stop-color="#f8efdc"/><stop offset="58%" stop-color="#d0bf9e"/>
+          <stop offset="100%" stop-color="#8b7e67"/></radialGradient></defs>
+        <circle cx="50" cy="50" r="50" fill="#101119"/><path id="moonPath" d="" fill="url(#mg)"/>
+      </svg>
+    </div>
+    <div class="punch"><p id="toneLine"></p></div>
+    <div class="facts" id="factGrid"></div>
+    <details><summary data-t="t_more"></summary><div class="dbody" data-t="t_moreBody"></div></details>
+    <div class="btnrow"><button class="btn" id="go3"><span data-t="t_cta"></span> →</button></div>
+  </div>
+</section>
+
+<!-- 4 WRITE -->
+<section class="screen" id="s-write">
+  <div class="stagger">
+    <div class="eyebrow" data-t="w_eyebrow"></div>
+    <h2 class="sect" data-t="w_title"></h2>
+    <p class="tiny" data-t="w_sub" style="margin-bottom:22px"></p>
+    <div class="srcTabs">
+      <div class="srcTab on" id="tabPaste"><div class="st" data-t="w_tabPaste"></div><div class="sd" data-t="w_tabPasteD"></div></div>
+      <div class="srcTab" id="tabWrite"><div class="st" data-t="w_tabWrite"></div><div class="sd" data-t="w_tabWriteD"></div></div>
+    </div>
+    <div class="prompts" id="promptList" style="display:none"></div>
+    <div class="field">
+      <textarea id="txt" data-ph="w_ph"></textarea>
+      <div class="counter"><span id="cnt"></span><span id="cntHint"></span></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="go4" disabled><span data-t="w_cta"></span> →</button></div>
+  </div>
+</section>
+
+<!-- 5 RESULT -->
+<section class="screen" id="s-result">
+  <div class="stagger">
+    <div class="eyebrow" data-t="r_eyebrow"></div>
+    <div class="codebig" id="rCode"></div>
+    <div class="namebig" id="rName"></div>
+    <div class="nameen" id="rNameEn"></div>
+    <div class="codenote" data-t="r_codenote"></div>
+    <div class="punch" id="rPunch" style="margin-top:30px"></div>
+    <div class="hr"></div>
+    <div class="eyebrow" data-t="r_axes"></div>
+    <div id="axList"></div>
+    <div class="pred" id="predBox"></div>
+    <div class="eyebrow" style="margin-top:36px" data-t="r_card"></div>
+    <p class="tiny" data-t="r_card_sub"></p>
+    <canvas id="cardCanvas" class="cardpreview" width="1080" height="1350"></canvas>
+    <div class="btnrow">
+      <button class="btn" id="dl"><span data-t="r_dl"></span></button>
+      <button class="btn ghost" id="dlMoon"><span data-t="r_dlMoon"></span></button>
+    </div>
+    <details style="margin-top:26px"><summary data-t="h_title"></summary>
+      <div class="dbody" id="honestBody"></div></details>
+    <footer data-t="r_foot"></footer>
+  </div>
+</section>
+
+<!-- 6 WRITE 2 -->
+<section class="screen" id="s-write2">
+  <div class="stagger">
+    <div class="eyebrow" data-t="w2_eyebrow"></div>
+    <h2 class="sect" data-t="w2_title"></h2>
+    <p class="tiny" data-t="w2_sub" style="margin-bottom:20px"></p>
+    <div class="pred" id="predLock"></div>
+    <div class="prompts" id="promptList2" style="margin-top:22px"></div>
+    <div class="field">
+      <textarea id="txt2" data-ph="w2_ph"></textarea>
+      <div class="counter"><span id="cnt2"></span><span id="cntHint2"></span></div>
+    </div>
+    <div class="btnrow"><button class="btn" id="go5" disabled><span data-t="w2_cta"></span> →</button></div>
+  </div>
+</section>
+
+<!-- 7 COMPARE -->
+<section class="screen" id="s-compare">
+  <div class="stagger">
+    <div class="eyebrow" data-t="c_eyebrow"></div>
+    <div id="verdictBox"></div>
+    <h2 class="sect" data-t="c_drift"></h2>
+    <p class="tiny" data-t="c_driftSub"></p>
+    <div class="drift" id="driftBox"></div>
+    <p class="stat" id="driftLine"></p>
+    <div class="punch" id="cPunch"></div>
+    <div class="hr"></div>
+    <p class="tiny" data-t="c_stance"></p>
+    <div class="btnrow">
+      <button class="btn" id="again3"><span data-t="c_again"></span></button>
+      <button class="btn ghost" id="restart"><span data-t="c_restart"></span></button>
+    </div>
+    <footer data-t="r_foot"></footer>
+  </div>
+</section>
+
+</div>
+<script>
+/* ===================== 回声图 ECHOGRAM v2 =====================
+   v2 的全部改动都由实测数据驱动，不是拍脑袋：
+   · 中文分句基准 11.5 → 7.16（实测 36 段真人风格样本中位 7.29；旧值导致所有中文文本
+     被判为「短句」，该轴恒定输出同一个值，完全没有区分能力）
+   · 四字编码重测一致率实测仅 41.7% → 不再当作身份呈现，改为主线机制
+   · 人称密度 ICC ≈ -0.01（段间基本是噪声）→ 如实标注「只对这一段成立」
+   · 分句长度 ICC = 0.535（唯一真正稳定的指标）→ 预测机制只押它
+   · 预测用收缩估计而非直接沿用上一段（后者比瞎猜还差 0.4%）
+   文案边界规则：把句子里的「你」换成「这段文字」，不通即为越界，一律不用。
+   ============================================================== */
+
+var lang = 'zh';
+
+/* 实测参照。样本 n=36，来自 6 种写作风格 × 6 个不同主题与情绪状态。
+   样本很小且非人口学抽样，页面上一律标明「粗略参照」。 */
+var REF = {
+  n: 36,
+  grandMean: 7.16,
+  icc: 0.535,
+  q:  [5.10, 5.89, 6.23, 7.29, 7.95, 8.48, 9.29],   // 0/10/25/50/75/90/100 分位
+  qp: [0, 10, 25, 50, 75, 90, 100],
+  predHalf: 1.25,        // 收缩估计的 80% 区间半宽
+  blindHalf: 1.32,       // 完全不看用户文本时的 80% 区间半宽
+  codeStable: 41.7,      // 四字编码重测一致率
+  rhythmStable: 83.3     // 仅节奏轴的重测一致率
+};
+
+var L = {
+zh:{
+ i_eyebrow:'一台数你写了什么的机器',
+ i_title:'回声图',
+ i_lede:'这东西只干两件事。<br><br>一，查你出生那天的历法事实——星期几、月亮亮了百分之多少、到今天一共多少天。二，数一数你写的一段话——用了几次「我」、句子平均多长、有没有哪类词一次都没出现。<br><br><strong>这两件事之间没有任何关系。</strong>把它们放在一起，纯粹因为它们都是关于你的、能查证的事实。',
+ i_punch:'我们不预测你的未来，不猜你的性格，也不给你贴标签。我们只是把你写下的东西，一个字一个字地数给你看。',
+ i_note:'全程不用注册，不联网，不上传。你输入的所有东西只存在于这个页面，关掉就没了。',
+ i_cta:'开始',
+
+ b_eyebrow:'第一步',
+ b_title:'你是哪天来的',
+ b_sub:'只用来算历法。不存、不传，在你自己的浏览器里算完。',
+ b_date:'出生日期（年 / 月 / 日）',
+ b_cta:'查那天',
+
+ t_eyebrow:'那天的天',
+ t_cta:'下一步',
+ t_more:'这个月相是怎么算的',
+ t_moreBody:'按 29.530588 天的朔望周期推算，取当日正午。我们拿 1980 到 2025 年间已知的朔望时刻对过账，最大差 0.43 天——也就是说，跟任何一本万年历或天文软件都对得上，你可以自己查。<br><br>月相名称用的是传统八分法，所以「满月」允许差几个百分点没照满。旁边那个百分比是连续算出来的，比名字准。',
+
+ w_eyebrow:'第二步',
+ w_title:'给我一段你写的字',
+ w_sub:'四十个字就够。我们数的是你怎么写，不是你写了什么——所以内容随便，写得好不好完全不影响结果。',
+ w_tabPaste:'粘贴现成的',
+ w_tabPasteD:'从聊天记录、朋友圈、工作群里随便复制一段。这比现编的更接近你平时的样子。',
+ w_tabWrite:'现在写一段',
+ w_tabWriteD:'给你三个题目，挑一个随手写几句。',
+ w_ph:'粘贴或直接打字都行……',
+ w_cta:'数一数',
+
+ r_eyebrow:'这段文字的编码',
+ r_codenote:'这是<strong>这一段文字</strong>的编码，不是你的编码。我们实测过：同一个人写不同的东西，这四个字母平均只有 41.7% 的概率保持不变。所以别把它当成 MBTI 那样的终身标签——待会儿我们让你再写一段，你会亲眼看到它变。',
+ r_axes:'四项读数',
+ r_card:'带走',
+ r_card_sub:'保存这张卡片。',
+ r_dl:'下载卡片',
+ r_dlMoon:'只下载月亮',
+ r_foot:'回声图不是心理测量工具，不构成任何健康、心理或人生建议。它是一个数字数着玩的小工具，外加一点文字修辞。你输入的所有内容仅存在于本页面，关掉即消失。',
+
+ w2_eyebrow:'第三步 · 这一步才是重点',
+ w2_title:'再写一段，看它变不变',
+ w2_sub:'换个题目，随便写几句。在你动笔之前，我们已经把预测的数字锁死在下面了——写完就摊牌。',
+ w2_ph:'换个话题，随便写……',
+ w2_cta:'摊牌',
+
+ c_eyebrow:'摊牌',
+ c_drift:'四个字母变了几个',
+ c_driftSub:'这才是我们真正想让你看到的东西。',
+ c_stance:'这台机器的诚实不在于它猜得中，而在于它敢在你动笔之前把数字写死。命中率长期停在八成左右，说明它在正常工作；如果它次次都中，那只说明我们把区间开得太宽了。',
+ c_again:'再写一段',
+ c_restart:'从头再来',
+
+ h_title:'想较真的话，点开看我们的底牌',
+ lbl_rhythm:'句子长短', lbl_person:'人称', lbl_time:'时态', lbl_sense:'感官词',
+ tag_real:'这项测得准', tag_once:'只对这一段成立', tag_fun:'纯好玩'
+},
+en:{
+ i_eyebrow:'A machine that counts what you wrote',
+ i_title:'Echogram',
+ i_lede:'This thing does exactly two things.<br><br>One: looks up calendar facts about the day you were born — the weekday, how much of the moon was lit, how many days it has been since. Two: counts a paragraph you wrote — how often you said "I", how long your clauses run, which kinds of words never showed up at all.<br><br><strong>These two things have nothing to do with each other.</strong> They sit side by side only because both are checkable facts about you.',
+ i_punch:'We do not predict your future, guess your personality, or hand you a label. We just count what you wrote, word by word, and show you the numbers.',
+ i_note:'No sign-up, no network, no upload. Everything you type exists only on this page and vanishes when you close it.',
+ i_cta:'Begin',
+
+ b_eyebrow:'Step one',
+ b_title:'Which day did you arrive',
+ b_sub:'Used only for calendar arithmetic. Nothing stored, nothing sent — it runs in your own browser.',
+ b_date:'Date of birth (year / month / day)',
+ b_cta:'Look it up',
+
+ t_eyebrow:'The sky that day',
+ t_cta:'Next',
+ t_more:'How the moon phase is computed',
+ t_moreBody:'From the 29.530588-day synodic period, taken at local noon. We checked it against known syzygies from 1980 to 2025 — the largest discrepancy was 0.43 days. It will agree with any ephemeris or calendar you care to check.<br><br>Phase names use the conventional eight-way binning, so a "Full Moon" may fall a few percent short of fully lit. The percentage beside it is continuous and more exact than the name.',
+
+ w_eyebrow:'Step two',
+ w_title:'Give me a paragraph you wrote',
+ w_sub:'Forty words is plenty. We measure how you write, not what about — so the content is irrelevant and writing well changes nothing.',
+ w_tabPaste:'Paste something',
+ w_tabPasteD:'Copy anything from your messages, posts, or work chat. Closer to how you actually write than something composed on the spot.',
+ w_tabWrite:'Write now',
+ w_tabWriteD:'Pick one of three prompts and dash off a few lines.',
+ w_ph:'Paste, or just start typing…',
+ w_cta:'Count it',
+
+ r_eyebrow:'Code for this paragraph',
+ r_codenote:'This is the code for <strong>this paragraph</strong>, not for you. We measured it: when the same person writes about something else, these four letters stay identical only 41.7% of the time. So do not treat it like an MBTI type — in a moment we will have you write again, and you will watch it move.',
+ r_axes:'Four readings',
+ r_card:'Take it with you',
+ r_card_sub:'Save the card.',
+ r_dl:'Download card',
+ r_dlMoon:'Just the moon',
+ r_foot:'Echogram is not a psychometric instrument and offers no health, psychological, or life advice. It is a small tool that counts things, with some literary decoration attached. Everything you type stays on this page and disappears when you close it.',
+
+ w2_eyebrow:'Step three · this is the real one',
+ w2_title:'Write again. Watch it move.',
+ w2_sub:'Different subject, a few lines. Before you type a word, we have already locked our prediction in below — then we show our hand.',
+ w2_ph:'Different topic, anything…',
+ w2_cta:'Show your hand',
+
+ c_eyebrow:'Showing our hand',
+ c_drift:'How many of the four letters moved',
+ c_driftSub:'This is the part we actually wanted you to see.',
+ c_stance:'The honesty of this machine is not that it guesses right. It is that it commits to a number before you write. A hit rate hovering near eighty percent means it is working. If it hit every single time, that would only mean we made the interval too wide.',
+ c_again:'Write another',
+ c_restart:'Start over',
+
+ h_title:'If you want to argue with us, here are our cards',
+ lbl_rhythm:'Clause length', lbl_person:'Person', lbl_time:'Tense', lbl_sense:'Sensory words',
+ tag_real:'this one measures', tag_once:'only true of this paragraph', tag_fun:'just for fun'
+}};
+
+var PROMPTS = [
+ {zh:'昨天你走过的一条路，随便说说。',en:'A path you walked yesterday. Anything.'},
+ {zh:'你家里一个天天看见、但从没细看过的地方。',en:'A spot at home you see daily but never actually look at.'},
+ {zh:'最近一次你在等什么。',en:'The last time you were waiting for something.'}
+];
+var PROMPTS2 = [
+ {zh:'今天早上第一件让你有反应的事。',en:'The first thing you reacted to this morning.'},
+ {zh:'一个你去过、但记不太清的地方。',en:'Somewhere you have been but cannot quite recall.'},
+ {zh:'你手边现在能看到的一样东西。',en:'One object within reach of you right now.'}
+];
+
+var MOON = [
+ {zh:'新月',en:'New Moon',lz:'那天夜里没有月亮。天上是空的。',le:'No moon that night. The sky was empty.'},
+ {zh:'蛾眉月',en:'Waxing Crescent',lz:'那天只挂着一道极细的钩，光刚刚开始回来。',le:'A very thin hook. The light had just begun to come back.'},
+ {zh:'上弦月',en:'First Quarter',lz:'那天月亮正好一半。亮的和暗的各占一边。',le:'Exactly half. Lit and unlit, one side each.'},
+ {zh:'盈凸月',en:'Waxing Gibbous',lz:'那天月亮鼓起来了，差一点就满。',le:'Swollen past half — nearly full, not quite.'},
+ {zh:'满月',en:'Full Moon',lz:'那天是满月。整个圆盘都亮着。',le:'A full moon. The whole disc was lit.'},
+ {zh:'亏凸月',en:'Waning Gibbous',lz:'那天月亮开始缺了，右边被吃掉一角。',le:'Beginning to wane — a corner already taken.'},
+ {zh:'下弦月',en:'Last Quarter',lz:'那天又剩一半，亮的那边换到了另一侧。',le:'Half again, but the lit side had switched over.'},
+ {zh:'残月',en:'Waning Crescent',lz:'那天只剩最后一道细边，光快退干净了。',le:'A last thin rim. The light was nearly gone.'}
+];
+
+var BASE = {
+ RV:{zh:'旧照片',en:'The Old Photograph'}, RA:{zh:'回声室',en:'The Echo Chamber'}, RT:{zh:'旧衣',en:'Worn Cloth'},
+ SV:{zh:'长曝光',en:'Long Exposure'},   SA:{zh:'持续低音',en:'The Drone'},     ST:{zh:'体温',en:'Body Heat'},
+ FV:{zh:'地平线',en:'The Horizon'},     FA:{zh:'序曲',en:'The Overture'},      FT:{zh:'风向',en:'Windward'}
+};
+var QUAL = {
+ IL:{zh:'深水',en:'Deep Water'}, IP:{zh:'碎冰',en:'Fracture Ice'},
+ OL:{zh:'长廊',en:'The Corridor'}, OP:{zh:'信号灯',en:'Signal Light'}
+};
+
+var DICT = {
+ zh:{
+  self:/我(?!们)/g,
+  other:/他们|她们|你们|人们|大家|别人|对方|你|您|他|她|它/g,
+  past:[['了',.22],['过',.35],['曾经',1],['曾',.6],['以前',1],['当时',1],['那时',1],['原来',1],['记得',1],['已经',1],['从前',1],['小时候',1],['去年',1],['昨天',1],['当年',1],['后来',1],['那年',1],['那天',1]],
+  future:[['会',.4],['将要',1],['将',.5],['要',.3],['打算',1],['以后',1],['将来',1],['明天',1],['接下来',1],['准备',.8],['计划',.8],['即将',1],['未来',1],['等会',1],['过几天',1]],
+  present:[['正在',1],['现在',1],['此刻',1],['如今',1],['目前',1],['眼下',1],['当下',1],['这会儿',1],['正',.3]],
+  vis:'看 见 望 瞧 亮 暗 光 影 色 颜色 红 蓝 绿 白 黑 黄 灰 形状 眼 景 闪 透明 照 视线 画面 昏'.split(' '),
+  aud:'听 声 响 静 吵 噪 音乐 说 喊 叫 安静 耳 寂静 轰 嗡 回声 铃 唱 哼 沉默 咔 滴答'.split(' '),
+  tac:'摸 触 冷 热 暖 凉 软 硬 风 湿 干 重 轻 疼 痛 手 皮肤 粗糙 光滑 压 握 抱 烫 冻 黏 麻'.split(' '),
+  hedge:'可能 也许 大概 似乎 好像 应该 大约 或许 差不多 有点 仿佛 说不清 记不清 不确定'.split(' '),
+  abs:'一定 绝对 必须 永远 从不 肯定 完全 总是 根本 全都 每次'.split(' '),
+  base:7.16
+ },
+ en:{
+  self:/\b(i|me|my|mine|myself)\b/gi,
+  other:/\b(you|your|yours|he|him|his|she|her|hers|they|them|their|we|us|our|people|everyone|someone)\b/gi,
+  past:[['was',1],['were',1],['had',1],['did',1],['went',1],['saw',1],['came',1],['took',1],['got',1],['felt',1],['thought',1],['ago',1],['yesterday',1],['remember',1],['used to',1],['before',.7],['once',.7]],
+  future:[['will',1],['shall',1],['going to',1],['gonna',1],['tomorrow',1],['soon',1],['plan',1],['later',1],['someday',1],['next',.6],['about to',1]],
+  present:[['now',1],['currently',1],['today',1],['these days',1],['right now',1],['at the moment',1]],
+  vis:'see saw seen look looked looking light lights dark darkness color colour bright shadow view watch watched red blue green white black yellow grey gray shape eye eyes glance glow flicker'.split(' '),
+  aud:'hear heard hearing sound sounds loud quiet noise noisy music voice voices silence silent listen listened echo ring rang sang hum shout whisper click'.split(' '),
+  tac:'touch touched cold warm hot heat soft hard wind rough smooth heavy skin hand hands press pressed hold held damp wet dry ache sting cool sharp'.split(' '),
+  hedge:'maybe perhaps probably seems seemed might possibly somewhat kind sort guess'.split(' '),
+  abs:'always never definitely must certainly absolutely completely totally every'.split(' '),
+  base:8.5
+ }
+};
+
+var S = {birth:null, tone:null, promptIdx:0, prompt2Idx:0, r1:null, r2:null, pred:null, src:'paste'};
+
+function $(id){return document.getElementById(id)}
+function hash(s){var h=5381,i;for(i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return Math.abs(h)}
+function cnt(re,s){var m=s.match(re);return m?m.length:0}
+function countTerms(l,s){var t=0,i,c,idx;for(i=0;i<l.length;i++){c=0;idx=0;
+  while((idx=s.indexOf(l[i][0],idx))!==-1){c++;idx+=l[i][0].length}t+=c*l[i][1]}return t}
+function countWords(l,s){var t=0,i,c,idx;for(i=0;i<l.length;i++){c=0;idx=0;
+  while((idx=s.indexOf(l[i],idx))!==-1){c++;idx+=l[i].length}t+=c}return t}
+function pct(x){return Math.round(x*10)/10}
+function pctile(v){
+ var q=REF.q,p=REF.qp,i;
+ if(v<=q[0])return 0; if(v>=q[q.length-1])return 100;
+ for(i=1;i<q.length;i++) if(v<=q[i])
+   return Math.round(p[i-1]+(v-q[i-1])/(q[i]-q[i-1])*(p[i]-p[i-1]));
+ return 50;
+}
+
+function moonPath(p){
+ var R=50,k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*R,wax=p<0.5;
+ var o=wax?1:0, inn=(k>0)?(wax?0:1):(wax?1:0);
+ return 'M50,0 A'+R+','+R+' 0 0,'+o+' 50,100 A'+rx.toFixed(2)+','+R+' 0 0,'+inn+' 50,0 Z';
+}
+function calcTone(y,m,dd){
+ var d=new Date(y,m-1,dd,12,0,0), now=new Date();
+ var ref=Date.UTC(2000,0,6,18,14,0);
+ var p=(((d.getTime()-ref)/86400000)/29.530588853)%1; if(p<0)p+=1;
+ var illum=(1-Math.cos(2*Math.PI*p))/2;
+ var days=Math.floor((now-d)/86400000);
+ var wdz=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+ var wde=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ return {y:y,m:m,d:dd,phase:p,illum:illum,mi:Math.floor(p*8+0.5)%8,days:days,
+   lun:Math.floor(days/29.530588853),wdz:wdz[d.getDay()],wde:wde[d.getDay()]};
+}
+
+/* ---------------- 分析引擎（含位置信息，供「冲击句」使用） ---------------- */
+function analyze(text){
+ var cjk=(text.match(/[一-龥]/g)||[]).length;
+ var isZh=cjk/Math.max(text.length,1)>0.28, lg=isZh?'zh':'en', D=DICT[lg];
+ var low=text.toLowerCase(), src=isZh?text:low;
+ var tokens=isZh?cjk:text.trim().split(/\s+/).filter(function(w){return w.length}).length;
+
+ var selfC=cnt(D.self,src), otherC=cnt(D.other,src);
+ var selfD=tokens?selfC/tokens*100:0;
+ var P=selfC>otherC?'I':(selfC<otherC?'O':(selfC===0?'O':((hash(text)%2)?'I':'O')));
+
+ var ps=countTerms(D.past,src), fs=countTerms(D.future,src), ns=countTerms(D.present,src)+1.2;
+ var T=(ps>=fs&&ps>=ns)?'R':((fs>=ps&&fs>=ns)?'F':'S');
+
+ var parts=text.split(/[，。！？；、,.!?;:\n]+/).filter(function(c){return c.trim().length>0});
+ var lens=parts.map(function(c){return isZh?(c.match(/[一-龥]/g)||[]).length
+   :c.trim().split(/\s+/).filter(function(w){return w.length}).length}).filter(function(n){return n>0});
+ var mean=lens.length?lens.reduce(function(a,b){return a+b},0)/lens.length:0;
+ var varc=lens.length>1?lens.reduce(function(a,b){return a+Math.pow(b-mean,2)},0)/(lens.length-1):0;
+ var R=mean>=D.base?'L':'P';
+
+ var v=countWords(D.vis,src),a=countWords(D.aud,src),t=countWords(D.tac,src);
+ var Sx=(v>=a&&v>=t)?'V':((a>=v&&a>=t)?'A':'T');
+ if(v===a&&a===t) Sx=['V','A','T'][hash(text)%3];
+
+ var hg=countWords(D.hedge,src), ab=countWords(D.abs,src);
+ var commas=(text.match(/[，,、；;]/g)||[]).length, periods=(text.match(/[。.！!？?]/g)||[]).length;
+
+ /* 位置：第一次/最后一次出现「我」在全文的相对位置 */
+ var fi=-1, la=-1, mm;
+ if(isZh){ mm=/我(?!们)/g; var mt; while((mt=mm.exec(text))!==null){ if(fi<0)fi=mt.index; la=mt.index; } }
+ else { var mr=/\b(i|me|my|mine|myself)\b/gi, m2; while((m2=mr.exec(low))!==null){ if(fi<0)fi=m2.index; la=m2.index; } }
+
+ var maxL=lens.length?Math.max.apply(null,lens):0, minL=lens.length?Math.min.apply(null,lens):0;
+ return {lg:lg,isZh:isZh,tokens:tokens,clauses:lens.length,lens:lens,
+  selfC:selfC,otherC:otherC,selfD:selfD,past:ps,pres:ns,fut:fs,
+  mean:mean,sd:Math.sqrt(varc),base:D.base,vis:v,aud:a,tac:t,hedge:hg,abs:ab,
+  commas:commas,periods:periods,
+  firstSelf:fi<0?-1:fi/Math.max(text.length,1), lastSelf:la<0?-1:la/Math.max(text.length,1),
+  maxL:maxL,minL:minL,maxAt:lens.indexOf(maxL),minAt:lens.indexOf(minL),
+  P:P,T:T,R:R,S:Sx,code:P+T+R+Sx};
+}
+
+/* ---------------- 冲击句：只用计数、缺席、位置、分布 ----------------
+   每一句都能指着页面上的数字核对。绝不出现「倾向/习惯/其实/说明/你是」。 */
+function punchLines(r){
+ var z=lang==='zh', out=[];
+ function add(w,cat,zh,en){out.push({w:w,c:cat,s:z?zh:en})}
+
+ /* 缺席（冲击力最高） */
+ if(r.selfC===0) add(100,'zero',
+   '你写了 <b>'+r.tokens+'</b> 个字，「我」一次都没有出现。',
+   'You wrote <b>'+r.tokens+'</b> words and never once said "I".');
+ if(r.vis===0&&r.tokens>40) add(92,'zero',
+   '这段文字里一个颜色、一个光影都没有。你写的这个地方，字面上是看不见的。',
+   'Not one word of colour or light in here. On the page, this place cannot be seen.');
+ if(r.aud===0&&r.tokens>40) add(90,'zero',
+   '这段文字里没有任何声音词。你写的这个地方，字面上是安静的。',
+   'Not a single sound word. On the page, this place is silent.');
+ if(r.tac===0&&r.tokens>40) add(84,'zero',
+   '冷、热、软、硬、风——这一类词一个都没有。这段文字没有被身体碰到过。',
+   'Cold, warm, soft, hard, wind — none of them. Nothing here was touched by a body.');
+ if(r.fut<0.5) add(88,'zero',
+   '「会」「要」「以后」「将来」，一个都没写。这段文字整个停在已经发生完的事情里。',
+   'Not one "will", "going to", or "later". This whole paragraph stays inside what already happened.');
+ if(r.abs===0&&r.hedge>=3) add(86,'zero',
+   '「好像」「大概」「说不清」出现了 <b>'+r.hedge+'</b> 次，「一定」「从不」一次都没有。这段文字里没有一句话是钉死的。',
+   'Hedges appear <b>'+r.hedge+'</b> times; absolutes never. Not one sentence here is nailed shut.');
+ if(r.otherC===0&&r.selfC>0) add(82,'zero',
+   '整段没有出现任何指向别人的代词。这段文字里只有一个人。',
+   'No pronoun points at anyone else. There is only one person in this paragraph.');
+
+ /* 位置 */
+ if(r.selfC===1&&r.firstSelf>=0) add(96,'pos',
+   '「我」在这 <b>'+r.tokens+'</b> 个字里只出现了 <b>1</b> 次，位置在全文的 <b>'+Math.round(r.firstSelf*100)+'%</b> 处。',
+   '"I" appears exactly <b>once</b> in <b>'+r.tokens+'</b> words — at the <b>'+Math.round(r.firstSelf*100)+'%</b> mark.');
+ else if(r.selfC>1&&r.lastSelf<0.5) add(80,'pos',
+   '「我」出现了 <b>'+r.selfC+'</b> 次，最后一次在全文 <b>'+Math.round(r.lastSelf*100)+'%</b> 的位置——后半段再没有出现过。',
+   '"I" appears <b>'+r.selfC+'</b> times, the last at the <b>'+Math.round(r.lastSelf*100)+'%</b> mark — then never again.');
+ if(r.clauses>=5&&r.maxAt===r.clauses-1) add(78,'pos',
+   '你最长的一句（<b>'+r.maxL+'</b> 字）是最后一句。',
+   'Your longest clause (<b>'+r.maxL+'</b> words) is the last one.');
+ else if(r.clauses>=5&&r.minAt===r.clauses-1) add(79,'pos',
+   '你最短的一句只有 <b>'+r.minL+'</b> 个字，它是最后一句。',
+   'Your shortest clause is <b>'+r.minL+'</b> words. It is the last one.');
+ else if(r.clauses>=6&&r.maxAt<=1) add(72,'pos',
+   '最长的那句（<b>'+r.maxL+'</b> 字）出现在开头，之后再没有那么长的句子。',
+   'The longest clause (<b>'+r.maxL+'</b> words) comes at the start — nothing that long appears again.');
+
+ /* 比例 */
+ if(r.periods>0&&r.commas/r.periods>=2.5) add(76,'ratio',
+   '全文 <b>'+r.periods+'</b> 个句号、<b>'+r.commas+'</b> 个逗号。平均要走过 <b>'+pct(r.commas/r.periods)+'</b> 个逗号，你才肯落一个点。',
+   '<b>'+r.periods+'</b> full stops against <b>'+r.commas+'</b> commas. You pass <b>'+pct(r.commas/r.periods)+'</b> commas before you will put a point down.');
+ if(r.clauses>=6){
+   var shortN=r.lens.filter(function(x){return x<r.mean*0.7}).length;
+   if(shortN>=r.clauses*0.5) add(70,'ratio',
+     '你写了 <b>'+r.clauses+'</b> 个分句，其中 <b>'+shortN+'</b> 个明显短于平均。这段文字是一节一节推过去的。',
+     'Of <b>'+r.clauses+'</b> clauses, <b>'+shortN+'</b> run well under average. This paragraph advances in segments.');
+ }
+ /* 分布（对照实测样本，标明粗略） */
+ if(r.isZh){
+   var pc=pctile(r.mean);
+   if(pc<=25||pc>=75) add(74,'dist',
+     '你的句子平均 <b>'+pct(r.mean)+'</b> 个字，比我们手上 <b>'+REF.n+'</b> 段样本里的 <b>'+(pc>=50?pc:100-pc)+'%</b> '+(pc>=50?'更长':'更短')+'。（样本很小，只能当粗略参照。）',
+     'Your clauses average <b>'+pct(r.mean)+'</b> characters — '+(pc>=50?'longer':'shorter')+' than <b>'+(pc>=50?pc:100-pc)+'%</b> of the <b>'+REF.n+'</b> samples we hold. (Small sample; rough reference only.)');
+ }
+ /* 兜底：任何文本都成立 */
+ add(40,'base', '这段文字有 <b>'+r.tokens+'</b> 个字、<b>'+r.clauses+'</b> 个分句，平均每句 <b>'+pct(r.mean)+'</b> 字。',
+        'This paragraph runs <b>'+r.tokens+'</b> words over <b>'+r.clauses+'</b> clauses, averaging <b>'+pct(r.mean)+'</b> each.');
+
+ out.sort(function(a,b){return b.w-a.w});
+ /* 三句话必须来自不同类型（缺席／位置／比例／分布），否则读起来像同一句说三遍 */
+ var picked=[],used={},i;
+ for(i=0;i<out.length&&picked.length<3;i++) if(!used[out[i].c]){used[out[i].c]=1;picked.push(out[i]);}
+ for(i=0;i<out.length&&picked.length<3;i++) if(picked.indexOf(out[i])<0) picked.push(out[i]);
+ return picked;
+}
+
+/* ---------------- 预测（收缩估计） ---------------- */
+function makePred(r){
+ var shrunk = REF.grandMean + REF.icc*(r.mean-REF.grandMean);
+ return {lo:shrunk-REF.predHalf, hi:shrunk+REF.predHalf, mid:shrunk,
+   half:REF.predHalf, at:new Date()};
+}
+</script>
+<script>
+/* ---------------- 渲染 ---------------- */
+function applyLang(){
+ document.documentElement.lang=lang;
+ var T=L[lang],els=document.querySelectorAll('[data-t]'),i;
+ for(i=0;i<els.length;i++){var k=els[i].getAttribute('data-t'); if(T[k]!==undefined) els[i].innerHTML=T[k];}
+ var ph=document.querySelectorAll('[data-ph]');
+ for(i=0;i<ph.length;i++){var k2=ph[i].getAttribute('data-ph'); if(T[k2]!==undefined) ph[i].placeholder=T[k2];}
+ renderPrompts(); updCount('txt','cnt','cntHint','go4'); updCount('txt2','cnt2','cntHint2','go5');
+ if(S.tone) renderTone();
+ if(S.r1) renderResult();
+ if(S.r2) renderCompare();
+}
+function renderPrompts(){
+ function fill(el,arr,key){
+  var h='',i;
+  for(i=0;i<arr.length;i++) h+='<div class="pcard'+(i===S[key]?' on':'')+'" data-i="'+i+'">'+arr[i][lang]+'</div>';
+  el.innerHTML=h;
+  var cs=el.children;
+  for(i=0;i<cs.length;i++) cs[i].onclick=function(){S[key]=+this.getAttribute('data-i');renderPrompts();};
+ }
+ fill($('promptList'),PROMPTS,'promptIdx');
+ fill($('promptList2'),PROMPTS2,'prompt2Idx');
+}
+function renderTone(){
+ var t=S.tone,z=lang==='zh',m=MOON[t.mi];
+ $('toneName').textContent=(z?m.zh:m.en)+(z?'　·　'+t.y+' 年 '+t.m+' 月 '+t.d+' 日'
+   :'  ·  '+t.y+'-'+('0'+t.m).slice(-2)+'-'+('0'+t.d).slice(-2));
+ $('toneLine').innerHTML=z?m.lz:m.le;
+ $('moonPath').setAttribute('d',moonPath(t.phase));
+ /* 只保留三条：用户反馈说季节、年内第几天、朔望次数都是凑数 */
+ var f=[
+  {l:z?'那天是':'That day was', v:z?t.wdz:t.wde},
+  {l:z?'月亮亮了':'Moon lit', v:Math.round(t.illum*100)+'%'},
+  {l:z?'到今天':'Days since', v:t.days.toLocaleString()+(z?' 天':''), w:1}
+ ];
+ var h='',i;
+ for(i=0;i<f.length;i++) h+='<div class="fact'+(f[i].w?' wide':'')+'"><div class="fl">'+f[i].l+'</div><div class="fv">'+f[i].v+'</div></div>';
+ $('factGrid').innerHTML=h;
+}
+
+/* 四项读数。措辞全部通过「把你换成这段文字」测试。 */
+function axes(r){
+ var z=lang==='zh',T=L[lang],out=[];
+ var pc=r.isZh?pctile(r.mean):null;
+
+ out.push({an:T.lbl_rhythm,
+  av:r.R==='L'?(z?'长句':'Long'):(z?'短句':'Short'),
+  tag:T.tag_real, tc:'t-real',
+  stat:z?'共 <em>'+r.clauses+'</em> 个分句，平均 <em>'+pct(r.mean)+'</em> 字，最长 <em>'+r.maxL+'</em>，最短 <em>'+r.minL+'</em>。'
+        :'<em>'+r.clauses+'</em> clauses, mean <em>'+pct(r.mean)+'</em> words, longest <em>'+r.maxL+'</em>, shortest <em>'+r.minL+'</em>.',
+  dist:pc,
+  read:r.R==='L'?(z?'这段文字的句子偏长，标点把它们串成一条线。':'Long clauses here, strung together by punctuation.')
+                :(z?'这段文字的句子偏短，被标点切成一节一节。':'Short clauses here, cut into segments by punctuation.'),
+  why:z?'这是四项里唯一一项我们实测下来真的稳定的。同一个人写不同的东西，这一项有 '+REF.rhythmStable+'% 的概率落在同一档。'
+       :'The only one of the four that held up in our test. Across different topics by the same writer, it lands in the same band '+REF.rhythmStable+'% of the time.'});
+
+ out.push({an:T.lbl_person,
+  av:r.P==='I'?(z?'朝内':'Inward'):(z?'朝外':'Outward'),
+  tag:T.tag_once, tc:'t-soft',
+  stat:z?'「我」出现 <em>'+r.selfC+'</em> 次（占 <em>'+pct(r.selfD)+'%</em>），指向别人的代词 <em>'+r.otherC+'</em> 次。'
+        :'"I" appears <em>'+r.selfC+'</em> times (<em>'+pct(r.selfD)+'%</em>); other-directed pronouns <em>'+r.otherC+'</em> times.',
+  read:r.P==='I'?(z?'这段文字的镜头朝内。':'The camera in this paragraph points inward.')
+                :(z?'这段文字的镜头朝外——写的是别人、东西和场景。':'The camera points outward — at other people, objects, scenes.'),
+  why:z?'这一项在我们的实测里段间几乎全是噪声：同一个人换个题目写，这个比例上下乱跳，几乎测不出个人特征。所以它只对你刚写的这一段成立。'
+       :'In our test this one was almost pure noise between paragraphs: the same writer on a different topic swings all over. It holds for this paragraph only.'});
+
+ out.push({an:T.lbl_time,
+  av:r.T==='R'?(z?'往回':'Back'):(r.T==='F'?(z?'朝前':'Forward'):(z?'停住':'Still')),
+  tag:T.tag_once, tc:'t-soft',
+  stat:z?'过去词 <em>'+pct(r.past)+'</em>，现在 <em>'+pct(r.pres)+'</em>，将来 <em>'+pct(r.fut)+'</em>（加权后）。'
+        :'Past <em>'+pct(r.past)+'</em>, present <em>'+pct(r.pres)+'</em>, future <em>'+pct(r.fut)+'</em> (weighted).',
+  read:r.T==='R'?(z?'这段文字停在已经发生完的事情里。':'This paragraph stays inside what already happened.')
+     :(r.T==='F'?(z?'这段文字往还没发生的地方伸。':'This paragraph reaches toward what has not happened.')
+                :(z?'这段文字停在正在发生的这一刻。':'This paragraph holds still in the occurring moment.')),
+  why:z?'中文的「了」「要」「会」同时管语气和时态，我们已经调低了它们的权重，但这仍是四项里噪声最大的一项。'
+       :'Chinese aspect markers double as modality; already down-weighted, but still the noisiest of the four.'});
+
+ var sv=r.S==='V'?(z?'视觉':'Visual'):(r.S==='A'?(z?'听觉':'Aural'):(z?'触觉':'Tactile'));
+ out.push({an:T.lbl_sense, av:sv, tag:T.tag_fun, tc:'t-fun',
+  stat:z?'视觉词 <em>'+r.vis+'</em>，听觉词 <em>'+r.aud+'</em>，触觉词 <em>'+r.tac+'</em>。'
+        :'Visual <em>'+r.vis+'</em>, auditory <em>'+r.aud+'</em>, tactile <em>'+r.tac+'</em>.',
+  read:r.S==='V'?(z?'这段文字里视觉词最密。':'Visual words are densest here.')
+     :(r.S==='A'?(z?'这段文字里声音词最密。':'Sound words are densest here.')
+                :(z?'这段文字里触感词最密。':'Touch words are densest here.')),
+  why:z?'这一项没有任何科学依据。「视觉型／听觉型人格」的理论早就被证伪了。我们留着它，纯粹因为它读起来有意思。'
+       :'This one has no scientific basis. The "visual type / auditory type" theory was falsified long ago. We keep it purely because it reads well.'});
+ return out;
+}
+
+function renderResult(){
+ var r=S.r1,z=lang==='zh',T=L[lang];
+ var bk=r.T+r.S,qk=r.P+r.R;
+ var nm=z?(QUAL[qk].zh+' · '+BASE[bk].zh):(BASE[bk].en+' · '+QUAL[qk].en);
+ $('rCode').textContent=r.code;
+ $('rName').textContent='「'+nm+'」';
+ $('rNameEn').textContent=z?(BASE[bk].en+' · '+QUAL[qk].en):(QUAL[qk].zh+' · '+BASE[bk].zh);
+ $('rPunch').innerHTML=punchLines(r).map(function(p){return '<p>'+p.s+'</p>'}).join('');
+
+ var A=axes(r),h='',i,a;
+ for(i=0;i<A.length;i++){a=A[i];
+  h+='<div class="axis"><div class="axhead"><span class="an">'+a.an+'</span><span class="av">'+a.av+'</span>'+
+     '<span class="tag '+a.tc+'">'+a.tag+'</span></div>'+
+     '<p class="stat" style="font-family:var(--serif);font-size:17px;color:var(--ink);margin-bottom:10px">'+a.read+'</p>'+
+     '<div class="stat">'+a.stat+'</div>';
+  if(a.dist!==null&&a.dist!==undefined){
+    var dtxt = a.dist>=100 ? (z?'比我们手上 '+REF.n+' 段样本全都长':'longer than all '+REF.n+' samples we hold')
+             : a.dist<=0 ? (z?'比我们手上 '+REF.n+' 段样本全都短':'shorter than all '+REF.n+' samples we hold')
+             : (z?'比 '+a.dist+'% 的样本长（n='+REF.n+'，样本很小，只能当粗略参照）'
+                 :'longer than '+a.dist+'% of samples (n='+REF.n+', small sample, rough reference only)');
+    h+='<div class="dist"><div class="distbar"><i style="left:'+Math.max(1,Math.min(99,a.dist))+'%"></i></div>'+
+       '<div class="distlbl"><span>'+(z?'短句':'short')+'</span><span>'+(z?'长句':'long')+'</span></div>'+
+       '<div class="distlbl" style="margin-top:4px"><span>'+dtxt+'</span></div></div>';
+  }
+  h+='<details><summary>'+(z?'这一项到底靠不靠谱':'How much can this one be trusted')+'</summary>'+
+     '<div class="dbody">'+a.why+'</div></details></div>';
+ }
+ $('axList').innerHTML=h;
+
+ S.pred=makePred(r);
+ var p=S.pred, narrow=Math.round((REF.blindHalf-REF.predHalf)/REF.blindHalf*1000)/10;
+ $('predBox').innerHTML= z
+  ? '<h3>下面我们赌一把</h3>'
+    +'<p class="predmeta">等一下会让你再写一段。<strong>在你动笔之前</strong>，我们先把数字写死在这里：那一段的平均分句长度会落在——</p>'
+    +'<div class="predval">'+pct(p.lo)+' – '+pct(p.hi)+' 字</div>'
+    +'<p class="predmeta">名义命中率 80%。<br><br>'
+    +'<strong>这条预测有多不平凡？说实话，不太行。</strong>如果我们完全不看你刚写的东西、直接按所有样本瞎猜，区间要 ±'+REF.blindHalf+' 字；看过你写的之后，区间是 ±'+REF.predHalf+' 字。'
+    +'<strong>只窄了 '+narrow+'%。</strong>这个数字很难看，但它是真的——一段文字里能提取的个人信息，本来就没有多少。</p>'
+    +'<div class="ledger"><div>'+(z?'锁定时间':'locked')+' <b>'+p.at.toLocaleTimeString()+'</b></div>'
+    +'<div>累计预测 <b>'+(S.ledger?S.ledger.n:0)+'</b> 次 · 命中 <b>'+(S.ledger?S.ledger.hit:0)+'</b> 次</div></div>'
+  : '<h3>Here is our bet</h3>'
+    +'<p class="predmeta">In a moment we will ask you to write again. <strong>Before you type a word</strong>, we commit to a number: the mean clause length of that paragraph will fall between —</p>'
+    +'<div class="predval">'+pct(p.lo)+' – '+pct(p.hi)+'</div>'
+    +'<p class="predmeta">Nominal hit rate 80%.<br><br>'
+    +'<strong>How impressive is this bet? Honestly, not very.</strong> Guessing blind from all samples needs ±'+REF.blindHalf+'; having read your paragraph, we need ±'+REF.predHalf+'. '
+    +'<strong>That is only '+narrow+'% narrower.</strong> Ugly number, but a true one — there is not much personal information in a single paragraph to begin with.</p>'
+    +'<div class="ledger"><div>locked <b>'+p.at.toLocaleTimeString()+'</b></div>'
+    +'<div>predictions <b>'+(S.ledger?S.ledger.n:0)+'</b> · hits <b>'+(S.ledger?S.ledger.hit:0)+'</b></div></div>';
+
+ $('honestBody').innerHTML = z
+  ? '<p><strong>先说最要紧的一条。</strong>上面所有数字都是真的——它们就是对你那段文字的直接计数，你可以自己数一遍。但<strong>由这些数字推断你是个什么样的人，我们没做，也做不到。</strong></p>'
+   +'<p><strong>为什么做不到？</strong>想靠文字看出一个人的性格，学术上最好的成绩是相关系数约 0.4，而且需要<strong>每人一千词以上</strong>的材料（那项标杆研究实际用的是人均四千多词）。你写的这几百字，比它短一个数量级。</p>'
+   +'<p><strong>那四个字母为什么会变？</strong>我们自己做了实验：让六种不同写作风格的人各写六段完全不同主题的文字，结果四字编码的重测一致率只有 <strong>41.7%</strong>。其中只有「句子长短」这一项真的稳（组内相关系数 0.535），人称那一项段间几乎全是噪声。这些数字我们没藏着——它们就写在上面每一项的折叠框里。</p>'
+   +'<p><strong>关于「我」字。</strong>确实有研究发现第一人称单数的使用频率跟心理状态有关联，跨六个实验室、四千七百多人的预注册研究做出来是 r≈0.10——很小，而且作者的结论是它标记的是一般性的负面情绪倾向，<strong>不是抑郁</strong>，并且只在群体层面成立。<span class="cite">Tackman et al., 2019, JPSP</span></p>'
+   +'<p><strong>关于时态。</strong>你可能听过「说未来时的人更不爱存钱」。那个结论出自 2013 年 American Economic Review 的一篇论文，<strong>后来被原作者本人参与的再分析推翻了</strong>——控制掉语言之间的历史亲缘关系之后，效应就不显著了。<span class="cite">Roberts, Winters &amp; Chen, 2015, PLOS ONE</span></p>'
+   +'<p><strong>关于感官词。</strong>「视觉型／听觉型」来自神经语言程序学的表象系统理论。一项综述分析了 33 项研究，54.5% 不支持它、只有 18.2% 支持，而且不支持的那些方法学更严谨。<strong>这一项就是好玩，没有别的。</strong><span class="cite">Witkowski, 2010</span></p>'
+   +'<p><strong>参照样本说明。</strong>页面上的百分位对照的是我们手上 '+REF.n+' 段中文样本。这个样本很小，也不是按人口比例抽的，只能当粗略参照，不是常模。</p>'
+  : '<p><strong>The important one first.</strong> Every number above is real — a direct count of your paragraph that you can verify by hand. But <strong>inferring what kind of person you are from them is something we have not done and could not do.</strong></p>'
+   +'<p><strong>Why not?</strong> The best academic result for reading personality off text is a correlation around 0.4, and it needs <strong>1,000+ words per person</strong> (the benchmark study averaged over 4,000). What you wrote is an order of magnitude shorter.</p>'
+   +'<p><strong>Why do the four letters move?</strong> We ran the test ourselves: six distinct writing styles, six different topics each. The four-letter code stayed identical only <strong>41.7%</strong> of the time. Only clause length held up (ICC 0.535); the pronoun reading was almost pure noise between paragraphs.</p>'
+   +'<p><strong>On the word "I".</strong> There is real research linking first-person-singular frequency to psychological state — a pre-registered synthesis across 6 labs and 4,754 people found r≈0.10. Small, and its conclusion was that it marks general negative emotionality, <strong>not depression</strong>, and only at group level. <span class="cite">Tackman et al., 2019, JPSP</span></p>'
+   +'<p><strong>On tense.</strong> You may have heard that speakers of future-marking languages save less. That came from a 2013 AER paper and was <strong>overturned by a re-analysis its own author co-wrote</strong>. <span class="cite">Roberts, Winters &amp; Chen, 2015, PLOS ONE</span></p>'
+   +'<p><strong>On sensory words.</strong> "Visual type / auditory type" comes from NLP representational-systems theory. A review of 33 studies found 54.5% did not support it and only 18.2% did, with the non-supporting studies methodologically stronger. <strong>This reading is decoration.</strong> <span class="cite">Witkowski, 2010</span></p>'
+   +'<p><strong>About the reference sample.</strong> Percentiles compare against '+REF.n+' Chinese samples we hold. Small and not demographically drawn — a rough reference, not a norm.</p>';
+
+ drawCard(r,nm);
+}
+
+/* ---------------- 卡片：只留名字、月亮、一句话 ---------------- */
+function drawCard(r,nm){
+ var c=$('cardCanvas'),g=c.getContext('2d'),W=1080,H=1350,z=lang==='zh';
+ var serif='Songti SC, Noto Serif SC, Georgia, serif', sans='-apple-system, Inter, PingFang SC, sans-serif';
+ g.fillStyle='#08090e'; g.fillRect(0,0,W,H);
+ var rg=g.createRadialGradient(300,200,0,300,200,860);
+ rg.addColorStop(0,'rgba(216,160,71,.20)'); rg.addColorStop(1,'rgba(216,160,71,0)');
+ g.fillStyle=rg; g.fillRect(0,0,W,H);
+ var rg2=g.createRadialGradient(860,1200,0,860,1200,700);
+ rg2.addColorStop(0,'rgba(120,181,200,.13)'); rg2.addColorStop(1,'rgba(120,181,200,0)');
+ g.fillStyle=rg2; g.fillRect(0,0,W,H);
+
+ g.fillStyle='#5c5749'; g.font='24px '+sans; g.letterSpacing='8px';
+ g.fillText('ECHOGRAM', 88, 110); g.letterSpacing='0px';
+
+ var t=S.tone,mx=540,my=330,mr=110;
+ g.save(); g.fillStyle='#15161d'; g.beginPath(); g.arc(mx,my,mr,0,7); g.fill();
+ g.translate(mx-mr,my-mr); g.scale(mr/50,mr/50);
+ g.fillStyle='#e9dfcb'; g.fill(new Path2D(moonPath(t.phase))); g.restore();
+
+ g.textAlign='center';
+ g.fillStyle='#5c5749'; g.font='24px '+sans;
+ g.fillText(z? t.y+'.'+t.m+'.'+t.d+'　'+MOON[t.mi].zh : t.y+'.'+t.m+'.'+t.d+'  '+MOON[t.mi].en, mx, 500);
+
+ g.fillStyle='#ece7dd'; g.font='150px '+serif; g.letterSpacing='12px';
+ g.fillText(r.code, mx, 660); g.letterSpacing='0px';
+
+ g.fillStyle='#d8a047'; g.font='62px '+serif;
+ g.fillText('「'+nm+'」', mx, 760);
+ g.fillStyle='#5c5749'; g.font='22px '+sans; g.letterSpacing='4px';
+ g.fillText(z?(BASE[r.T+r.S].en+' · '+QUAL[r.P+r.R].en):(QUAL[r.P+r.R].zh+' · '+BASE[r.T+r.S].zh), mx, 806);
+ g.letterSpacing='0px';
+
+ /* 一句最好的话，自动换行 */
+ var line=punchLines(r)[0].s.replace(/<[^>]+>/g,'');
+ g.fillStyle='#ece7dd'; g.font='40px '+serif;
+ var max=880, words=z?line.split(''):line.split(' '), cur='', ly=940, lines=[];
+ for(var i=0;i<words.length;i++){
+   var test=cur+words[i]+(z?'':' ');
+   if(g.measureText(test).width>max&&cur){lines.push(cur);cur=words[i]+(z?'':' ');}else cur=test;
+ }
+ lines.push(cur);
+ for(i=0;i<Math.min(lines.length,4);i++){ g.fillText(lines[i].trim(), mx, ly); ly+=58; }
+
+ g.strokeStyle='rgba(236,231,221,.13)'; g.beginPath();
+ g.moveTo(200,ly+40); g.lineTo(880,ly+40); g.stroke();
+
+ g.fillStyle='#5c5749'; g.font='23px '+sans;
+ g.fillText(z?'这是一段文字的编码，不是一个人的编码。':'A code for one paragraph, not for a person.', mx, ly+96);
+ g.fillText(z?'换一段文字重测，它有一半以上的概率会变。':'Write something else and it changes more often than not.', mx, ly+134);
+ g.textAlign='left';
+}
+function drawMoonCard(){
+ var c=document.createElement('canvas'); c.width=1080; c.height=1080;
+ var g=c.getContext('2d'),z=lang==='zh',t=S.tone;
+ var serif='Songti SC, Noto Serif SC, Georgia, serif', sans='-apple-system, Inter, PingFang SC, sans-serif';
+ g.fillStyle='#08090e'; g.fillRect(0,0,1080,1080);
+ var rg=g.createRadialGradient(540,430,0,540,430,700);
+ rg.addColorStop(0,'rgba(216,160,71,.18)'); rg.addColorStop(1,'rgba(216,160,71,0)');
+ g.fillStyle=rg; g.fillRect(0,0,1080,1080);
+ var mr=210; g.save(); g.fillStyle='#15161d'; g.beginPath(); g.arc(540,430,mr,0,7); g.fill();
+ g.translate(540-mr,430-mr); g.scale(mr/50,mr/50);
+ g.fillStyle='#e9dfcb'; g.fill(new Path2D(moonPath(t.phase))); g.restore();
+ g.textAlign='center';
+ g.fillStyle='#ece7dd'; g.font='58px '+serif;
+ g.fillText(z? t.y+' 年 '+t.m+' 月 '+t.d+' 日' : t.y+'-'+('0'+t.m).slice(-2)+'-'+('0'+t.d).slice(-2), 540, 760);
+ g.fillStyle='#d8a047'; g.font='42px '+serif;
+ g.fillText(z?MOON[t.mi].zh+'　照亮 '+Math.round(t.illum*100)+'%':MOON[t.mi].en+'  '+Math.round(t.illum*100)+'% lit', 540, 832);
+ g.fillStyle='#8f8a7d'; g.font='32px '+sans;
+ g.fillText(z?MOON[t.mi].lz:MOON[t.mi].le, 540, 906);
+ g.fillStyle='#5c5749'; g.font='22px '+sans; g.letterSpacing='6px';
+ g.fillText('ECHOGRAM', 540, 990);
+ return c;
+}
+
+/* ---------------- 摊牌 ---------------- */
+function renderCompare(){
+ var r1=S.r1,r2=S.r2,p=S.pred,z=lang==='zh';
+ var hit=r2.mean>=p.lo&&r2.mean<=p.hi;
+ if(!S.counted){ S.ledger=S.ledger||{n:0,hit:0}; S.ledger.n++; if(hit)S.ledger.hit++; S.counted=true; }
+ var lg=S.ledger;
+ $('verdictBox').innerHTML='<div class="verdict '+(hit?'hit':'miss')+'">'
+  +'<div class="vh">'+(hit?(z?'猜中了。':'Hit.'):(z?'预测失败。':'Missed.'))+'</div>'
+  +'<p>'+(z?'我们说会落在 <strong>'+pct(p.lo)+' – '+pct(p.hi)+'</strong> 字之间。这一段是 <strong>'+pct(r2.mean)+'</strong> 字。'
+          :'We said <strong>'+pct(p.lo)+' – '+pct(p.hi)+'</strong>. This paragraph came in at <strong>'+pct(r2.mean)+'</strong>.')
+  +'<br><br>'+(z?'累计：预测 <strong>'+lg.n+'</strong> 次，命中 <strong>'+lg.hit+'</strong> 次（名义 80%，实际 '+Math.round(lg.hit/lg.n*100)+'%）。'
+                :'Running total: <strong>'+lg.n+'</strong> predictions, <strong>'+lg.hit+'</strong> hits (nominal 80%, actual '+Math.round(lg.hit/lg.n*100)+'%).')
+  +(lg.n<5?(z?' 次数太少，这个命中率本身也不可信。':' Too few trials for that rate to mean anything yet.'):'')
+  +(hit?'':'<br><br>'+(z?'可能的原因：这一段有 '+r2.clauses+' 个分句（上一段 '+r1.clauses+' 个），样本一小，估计本来就不稳；也可能只是题目换了。我们不确定是哪一个。'
+                        :'Possible reasons: this paragraph has '+r2.clauses+' clauses against '+r1.clauses+' before — small samples are unstable; or the prompt simply changed. We do not know which.'))
+  +'</p></div>';
+
+ var ax=[['P',z?'人称':'Person'],['T',z?'时态':'Tense'],['R',z?'句长':'Length'],['S',z?'感官':'Sensory']];
+ var changed=0,h='',i;
+ for(i=0;i<ax.length;i++){
+  var same=r1[ax[i][0]]===r2[ax[i][0]]; if(!same)changed++;
+  h+='<div class="dchip '+(same?'same':'diff')+'"><small>'+ax[i][1]+'</small>'
+    +r1[ax[i][0]]+(same?' = ':' → ')+r2[ax[i][0]]+'</div>';
+ }
+ $('driftBox').innerHTML=h;
+ $('driftLine').innerHTML= z
+  ? '你的编码从 <em>'+r1.code+'</em> 变成了 <em>'+r2.code+'</em>——<strong>四位变了 '+changed+' 位</strong>。'
+    +(changed>0?'这不是出错，这就是我们一开始说的那件事。':'这次没变。多写几段，它迟早会变。')
+  : 'Your code went from <em>'+r1.code+'</em> to <em>'+r2.code+'</em> — <strong>'+changed+' of 4 letters moved</strong>.'
+    +(changed>0?' That is not a malfunction. That is the thing we told you about at the start.':' Not this time. Write a few more and it will.');
+
+ $('cPunch').innerHTML= z
+  ? '<p>MBTI 会给你一个终身标签，星座给你十二分之一个身份。我们测过了：<b>同一个人写不同的东西，这四个字母平均只有 41.7% 的概率保持不变。</b></p>'
+   +'<p>所以回声图不给你贴标签。它给你看的是——<b>你写字的样子有多少是固定的，有多少每天都在动。</b></p>'
+  : '<p>MBTI hands you a label for life; astrology hands you one twelfth of an identity. We measured ours: <b>when the same person writes about something else, these four letters stay identical only 41.7% of the time.</b></p>'
+   +'<p>So Echogram does not label you. What it shows you is this — <b>how much of the way you write is fixed, and how much of it moves every day.</b></p>';
+}
+
+/* ---------------- 流程 ---------------- */
+function show(id){
+ var s=document.querySelectorAll('.screen'),i;
+ for(i=0;i<s.length;i++) s[i].classList.remove('on');
+ $(id).classList.add('on'); window.scrollTo({top:0,behavior:'instant'});
+}
+function updCount(tid,cid,hid,bid){
+ if(!$(tid))return;
+ var v=$(tid).value,cjk=(v.match(/[一-龥]/g)||[]).length;
+ var isZh=cjk/Math.max(v.length,1)>0.28;
+ var n=isZh?cjk:v.trim().split(/\s+/).filter(function(w){return w.length}).length;
+ var min=isZh?40:30, z=lang==='zh';
+ $(cid).innerHTML='<span class="'+(n>=min?'ok':'')+'">'+n+(isZh?' 字':' words')+'</span>';
+ $(hid).textContent = n>=min ? (z?'够了':'enough') : (z?'还差 '+(min-n)+' 个字':(min-n)+' more');
+ $(bid).disabled=n<min;
+}
+function checkBirth(){
+ var y=+$('by').value,m=+$('bm').value,d=+$('bd').value;
+ var ok=y>=1900&&y<=2026&&m>=1&&m<=12&&d>=1&&d<=31;
+ $('go2').disabled=!ok; return ok;
+}
+$('lz').onclick=function(){lang='zh';this.classList.add('on');$('le').classList.remove('on');applyLang()};
+$('le').onclick=function(){lang='en';this.classList.add('on');$('lz').classList.remove('on');applyLang()};
+$('go1').onclick=function(){show('s-birth')};
+['by','bm','bd'].forEach(function(id){$(id).oninput=checkBirth});
+$('go2').onclick=function(){ if(!checkBirth())return;
+ S.tone=calcTone(+$('by').value,+$('bm').value,+$('bd').value); renderTone(); show('s-tone'); };
+$('go3').onclick=function(){show('s-write')};
+$('tabPaste').onclick=function(){S.src='paste';this.classList.add('on');$('tabWrite').classList.remove('on');
+ $('promptList').style.display='none';};
+$('tabWrite').onclick=function(){S.src='write';this.classList.add('on');$('tabPaste').classList.remove('on');
+ $('promptList').style.display='grid';};
+$('txt').oninput=function(){updCount('txt','cnt','cntHint','go4')};
+$('txt2').oninput=function(){updCount('txt2','cnt2','cntHint2','go5')};
+$('go4').onclick=function(){ S.r1=analyze($('txt').value); renderResult(); show('s-result'); };
+$('go5').onclick=function(){ S.r2=analyze($('txt2').value); S.counted=false; renderCompare(); show('s-compare'); };
+$('dl').onclick=function(){var a=document.createElement('a');
+ a.download='echogram-'+S.r1.code+'.png'; a.href=$('cardCanvas').toDataURL('image/png'); a.click();};
+$('dlMoon').onclick=function(){var a=document.createElement('a');
+ a.download='echogram-moon-'+S.tone.y+'-'+S.tone.m+'-'+S.tone.d+'.png';
+ a.href=drawMoonCard().toDataURL('image/png'); a.click();};
+$('again3').onclick=function(){ $('txt2').value=''; S.r1=S.r2; S.pred=makePred(S.r1);
+ renderPredLock(); updCount('txt2','cnt2','cntHint2','go5'); show('s-write2'); };
+$('restart').onclick=function(){ S={birth:null,tone:null,promptIdx:0,prompt2Idx:0,r1:null,r2:null,
+ pred:null,src:'paste',ledger:S.ledger}; $('txt').value='';$('txt2').value='';
+ updCount('txt','cnt','cntHint','go4'); show('s-intro'); };
+
+function renderPredLock(){
+ var p=S.pred,z=lang==='zh';
+ $('predLock').innerHTML='<h3>'+(z?'已锁定':'Locked')+'</h3>'
+  +'<p class="predmeta">'+(z?'这一段的平均分句长度，我们赌它落在：':'We bet this paragraph averages:')+'</p>'
+  +'<div class="predval">'+pct(p.lo)+' – '+pct(p.hi)+(z?' 字':'')+'</div>'
+  +'<p class="predmeta">'+(z?'锁定于 '+p.at.toLocaleTimeString()+'，写完之前不会再改。':'Locked at '+p.at.toLocaleTimeString()+'; it will not change.')+'</p>';
+}
+/* 结果页往下走到第三步 */
+var goWrite2=document.createElement('button');
+goWrite2.className='btn'; goWrite2.style.marginTop='18px';
+goWrite2.onclick=function(){ renderPredLock(); show('s-write2'); };
+function mountNext(){
+ var t=lang==='zh'?'好，我再写一段 →':'Fine, I will write another →';
+ goWrite2.textContent=t;
+ if(goWrite2.parentNode!==$('predBox')) $('predBox').appendChild(goWrite2);
+}
+var _rr=renderResult;
+renderResult=function(){ _rr(); mountNext(); };
+
+applyLang();
+</script>
+</body>
+</html>
